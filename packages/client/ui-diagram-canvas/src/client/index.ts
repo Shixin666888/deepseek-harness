@@ -22,7 +22,7 @@ import { createCanvasStore } from './canvas-store.ts'
 import { en, NS, zh, type DiagramCanvasKey } from './locales.ts'
 import { parseScene } from './reload.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** The interactive whiteboard panel and card open action copy. */
     'diagram-canvas': DiagramCanvasKey

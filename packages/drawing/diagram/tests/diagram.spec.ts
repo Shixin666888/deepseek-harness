@@ -8,12 +8,13 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
 import type { FsObservation } from '@deepseek-ai/dsh-fs'
 import * as tool from '../src/index.ts'
-import { presentDiagramCall, presentDiagramResult } from '../src/index.ts'
+import { presentDiagramCall, presentDiagramResult } from '../src/presentation.ts'
 import type { DiagramShape } from '../src/spec.ts'
 import { executeTool } from './execute-tool.ts'
 
@@ -24,9 +25,10 @@ let observed: { target: { displayPath: string }; observation: FsObservation }[]
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'dsh-diagram-'))
   ctx = new Context()
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
-  await ctx.plugin(NativeToolExecutor)
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(LocalFileSystem, { cwd: dir })
   await ctx.plugin(tool)
   observed = []
@@ -57,7 +59,7 @@ const SAMPLE: DiagramShape[] = [
 
 describe('dsh-diagram tool', () => {
   it('registers a `diagram` tool whose schema accepts file + elements with all six shape kinds', async () => {
-    const schema = ctx.tools.schemas().find(s => s.name === 'diagram')
+    const schema = ctx.tools.getAll().find(s => s.name === 'diagram')
     expect(schema).toBeDefined()
     const props = (schema!.parameters as { properties?: Record<string, unknown> }).properties ?? {}
     expect(Object.keys(props)).toEqual(['file', 'elements'])
@@ -160,9 +162,10 @@ describe('dsh-diagram tool', () => {
 
   it('enforces the maxElements config cap', async () => {
     const ctxCapped = new Context()
+    await ctxCapped.plugin(SessionProjectionRegistry)
     await ctxCapped.plugin(SystemPrompt)
     await ctxCapped.plugin(ToolRuntime)
-  await ctxCapped.plugin(NativeToolExecutor)
+  await ctxCapped.plugin(NativeToolRegistry)
     await ctxCapped.plugin(LocalFileSystem, { cwd: dir })
     await ctxCapped.plugin(tool, { maxElements: 2 })
     try {
@@ -177,9 +180,10 @@ describe('dsh-diagram tool', () => {
 
   it('drops the meta elements above the maxMetaBytes cap while keeping the summary', async () => {
     const ctxCapped = new Context()
+    await ctxCapped.plugin(SessionProjectionRegistry)
     await ctxCapped.plugin(SystemPrompt)
     await ctxCapped.plugin(ToolRuntime)
-  await ctxCapped.plugin(NativeToolExecutor)
+  await ctxCapped.plugin(NativeToolRegistry)
     await ctxCapped.plugin(LocalFileSystem, { cwd: dir })
     await ctxCapped.plugin(tool, { maxMetaBytes: 64 })
     try {
@@ -222,16 +226,18 @@ describe('dsh-diagram tool', () => {
 
   it('rejects a misconfigured plugin at load', async () => {
     const badElements = new Context()
+    await badElements.plugin(SessionProjectionRegistry)
     await badElements.plugin(SystemPrompt)
     await badElements.plugin(ToolRuntime)
-  await badElements.plugin(NativeToolExecutor)
+  await badElements.plugin(NativeToolRegistry)
     await badElements.plugin(LocalFileSystem, { cwd: dir })
     await expect(badElements.plugin(tool, { maxElements: 0 }))
       .rejects.toMatchObject({ message: 'tool-diagram: maxElements must be a positive integer' })
     const badMeta = new Context()
+    await badMeta.plugin(SessionProjectionRegistry)
     await badMeta.plugin(SystemPrompt)
     await badMeta.plugin(ToolRuntime)
-  await badMeta.plugin(NativeToolExecutor)
+  await badMeta.plugin(NativeToolRegistry)
     await badMeta.plugin(LocalFileSystem, { cwd: dir })
     await expect(badMeta.plugin(tool, { maxMetaBytes: -1 }))
       .rejects.toMatchObject({ message: 'tool-diagram: maxMetaBytes must be a positive integer' })

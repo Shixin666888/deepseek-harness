@@ -9,7 +9,7 @@
  * @module @deepseek-ai/dsh-client-ui-diagram/DiagramCard
  */
 
-import type { PropsLocale, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
+import type { PropsLocale, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import type {} from './contract/slots.ts'
 import { parseDiagramMeta } from './diagram-meta.ts'
@@ -24,15 +24,18 @@ type DiagramCardProps = ToolCallViewProps
 /** The `file` argument from the raw call head, or '' when unavailable. */
 function diagramFile(argsRaw: string): string {
   if (argsRaw === '') return ''
+  let parsed: unknown
   try {
-    const parsed: unknown = JSON.parse(argsRaw)
-    if (typeof parsed === 'object' && parsed !== null) {
-      const file = (parsed as Record<string, unknown>).file
-      if (typeof file === 'string' && file !== '') return file
-    }
-  } catch {
-    // Streaming can expose a truncated JSON prefix; the card just omits the
-    // path rather than showing a corrupted one.
+    parsed = JSON.parse(argsRaw)
+  } catch (error) {
+    // Streaming can expose a truncated JSON prefix, so a parse failure is
+    // expected; the card omits the path rather than showing a corrupted one.
+    void error
+    return ''
+  }
+  if (typeof parsed === 'object' && parsed !== null) {
+    const file = (parsed as Record<string, unknown>).file
+    if (typeof file === 'string' && file !== '') return file
   }
   return ''
 }

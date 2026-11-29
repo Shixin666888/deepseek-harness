@@ -7,8 +7,9 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
 import * as tool from '../src/index.ts'
 import { presentReadCall, summarizeDocument } from '../src/read-tool.ts'
@@ -20,9 +21,10 @@ let ctx: Context
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'dsh-diagram-read-'))
   ctx = new Context()
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
-  await ctx.plugin(NativeToolExecutor)
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(LocalFileSystem, { cwd: dir })
   await ctx.plugin(tool)
 })
@@ -67,7 +69,7 @@ const DOCUMENT = JSON.stringify({
 
 describe('diagram_read tool', () => {
   it('registers a `diagram_read` tool with a file parameter', async () => {
-    const schema = ctx.tools.schemas().find(s => s.name === 'diagram_read')
+    const schema = ctx.tools.getAll().find(s => s.name === 'diagram_read')
     expect(schema).toBeDefined()
     const props = (schema!.parameters as { properties?: Record<string, unknown> }).properties ?? {}
     expect(Object.keys(props)).toEqual(['file'])

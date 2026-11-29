@@ -11,7 +11,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import type { FsTarget } from '@deepseek-ai/dsh-fs'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView, GenericResultView, ToolExecution, ToolResult } from '@deepseek-ai/dsh-tools'
+import type { ToolExecution } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-fs'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import { diagramBounds, expandShapes } from './expand.ts'
@@ -19,6 +19,7 @@ import type { ExcalidrawElement } from './expand.ts'
 import { validateShapes } from './spec.ts'
 import type { DiagramShape } from './spec.ts'
 import { parseDiagramFile, serializeDiagram, writeDiagram } from './write.ts'
+import { presentDiagramCall, presentDiagramResult } from './presentation.ts'
 import { applyReadTool } from './read-tool.ts'
 import { diagramResolutionCwd, diagramSandboxPolicy } from './sandbox.ts'
 export { DiagramRemote } from './remote.ts'
@@ -91,26 +92,6 @@ function projectMeta(args: DiagramToolArgs, value: DiagramToolValue, maxMetaByte
   const withElements: DiagramMeta = { ...base, elements }
   if (JSON.stringify(withElements).length > maxMetaBytes) return base
   return withElements
-}
-
-/**
- * Pure pending-card intent: a generic card pointing at the touched file.
- * @param args - the validated tool arguments.
- * @returns the pending-card render intent.
- */
-export function presentDiagramCall(args: DiagramToolArgs): GenericCallView {
-  return { card: 'generic', title: `Diagram ${args.file}`, locations: [{ path: args.file }] }
-}
-
-/**
- * Pure completed-card intent: a generic card, absent for failed calls.
- * @param args - the validated tool arguments.
- * @param result - the settled tool result.
- * @returns the completed-card render intent, or undefined for failed calls.
- */
-export function presentDiagramResult(args: DiagramToolArgs, result: ToolResult): GenericResultView | undefined {
-  if (result.isError) return undefined
-  return { card: 'generic', title: `Diagram ${args.file}` }
 }
 
 /** Register the `diagram` tool and its system-prompt guidance. */

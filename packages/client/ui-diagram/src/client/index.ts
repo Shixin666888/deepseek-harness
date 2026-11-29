@@ -15,7 +15,7 @@ import type {} from './contract/slots.ts'
 export type { DiagramCardOpenOwnerProps, DiagramCardOpenProps } from './contract/slots.ts'
 import { en, NS, zh, type DiagramKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** The dedicated diagram tool card's copy. */
     diagram: DiagramKey

@@ -9,7 +9,7 @@
 
 import type { EngineStoreInstance } from '@deepseek-ai/dsh-client-store'
 import type { DiagramCardOpenOwnerProps } from '@deepseek-ai/dsh-client-ui-diagram/client'
-import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
+import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { CanvasActions, CanvasState } from './canvas-store.ts'
 import css from './OpenInEditorButton.module.css'
 

@@ -5,8 +5,8 @@
 import { afterEach } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { allowAllAccess, contextMenuHook, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots'
+import { allowAllAccess, contextMenuHook, makeTranslate, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
+import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
 
 import { createCanvasStore } from '../src/client/canvas-store.ts'
 import type { CanvasScene } from '../src/client/canvas-store.ts'
@@ -57,6 +57,8 @@ function bench(initial: { open: boolean; path: string }) {
   const reload = vi.fn(async () => null) as ReturnType<typeof vi.fn> & ((path: string) => Promise<CanvasScene | null>)
   const props = {
     ...allowAllAccess,
+    ...responsiveHooks(),
+    ...themeHooks(),
     canvas: instance,
     save,
     reload,
